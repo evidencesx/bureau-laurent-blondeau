@@ -99,6 +99,22 @@ h1, h2, h3, p { margin: 0; }
   .vue--biblio .decor { -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 }
 
+/* ---------- Traitement photo ----------
+   Un seul étalonnage pour le décor et tout ce qui est posé dessus (cadre, tableau, journaux, livres) :
+   couleurs un peu éteintes, contraste adouci, grain argentique et vignettage. C'est ce qui fait passer
+   l'ensemble pour une photographie prise dans la pénombre, et non pour une image générée, trop nette et trop vive. */
+.decor { filter: saturate(.84) contrast(.95) brightness(1.04) sepia(.08); }
+.decor::before, .decor::after { content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.decor::before { /* vignettage de l'objectif */
+  background: radial-gradient(ellipse 75% 70% at 50% 52%, rgba(10, 6, 3, 0) 55%, rgba(10, 6, 3, .42) 100%);
+}
+.decor::after { /* grain : un bruit gris fondu en « incrustation », qui bouge légèrement comme sur un film */
+  inset: -60px; opacity: .2; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 220px 220px;
+  animation: grain .9s steps(6) infinite;
+}
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-23px, 17px); } 40% { transform: translate(31px, -9px); } 60% { transform: translate(-11px, -29px); } 80% { transform: translate(19px, 27px); } 100% { transform: translate(0, 0); } }
+
 .lueur { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; transform: translate(-50%, -50%); }
 .lueur--lanterne { left: calc(122 * var(--k)); top: calc(452 * var(--k)); width: calc(560 * var(--k)); height: calc(560 * var(--k)); background: radial-gradient(circle, rgba(255, 175, 85, .28), rgba(255, 150, 60, .1) 35%, rgba(255, 140, 50, 0) 70%); animation: vacille 3.4s ease-in-out infinite; }
 .lueur--flamme { left: calc(122 * var(--k)); top: calc(452 * var(--k)); width: calc(34 * var(--k)); height: calc(64 * var(--k)); background: radial-gradient(ellipse at 50% 62%, rgba(255, 236, 190, .55), rgba(255, 180, 90, .2) 45%, rgba(255, 150, 60, 0) 72%); transform-origin: 50% 80%; animation: flamme 1.6s ease-in-out infinite; }
@@ -139,12 +155,12 @@ h1, h2, h3, p { margin: 0; }
     linear-gradient(122deg, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, .16) 30%, rgba(255, 255, 255, .05) 36%, rgba(255, 255, 255, 0) 44%),
     radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 42%, rgba(40, 25, 10, .7) 100%);
 }
-.portrait__cadre { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: brightness(.7) saturate(.85) drop-shadow(calc(6 * var(--k)) calc(4 * var(--k)) calc(6 * var(--k)) rgba(0, 0, 0, .55)); transition: filter .5s ease; }
+.portrait__cadre { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: brightness(.62) saturate(.5) sepia(.2) contrast(.95) drop-shadow(calc(6 * var(--k)) calc(4 * var(--k)) calc(6 * var(--k)) rgba(0, 0, 0, .55)); transition: filter .5s ease; }
 .portrait:hover .portrait__photo, .portrait:focus-visible .portrait__photo { filter: sepia(.12) saturate(.95) contrast(.94) brightness(.74) blur(.25px); }
-.portrait:hover .portrait__cadre, .portrait:focus-visible .portrait__cadre { filter: brightness(.85) saturate(.9) drop-shadow(calc(6 * var(--k)) calc(4 * var(--k)) calc(6 * var(--k)) rgba(0, 0, 0, .55)); }
+.portrait:hover .portrait__cadre, .portrait:focus-visible .portrait__cadre { filter: brightness(.78) saturate(.62) sepia(.15) contrast(.95) drop-shadow(calc(6 * var(--k)) calc(4 * var(--k)) calc(6 * var(--k)) rgba(0, 0, 0, .55)); }
 
 /* ---------- La plaque « Contact », comme une plaque de bureau en laiton sur son socle ---------- */
-.plaque { position: absolute; left: calc(1185 * var(--k)); top: calc(489 * var(--k)); width: calc(186 * var(--k)); height: calc(42 * var(--k)); display: block; text-decoration: none; filter: brightness(.8); transition: filter .4s ease; }
+.plaque { position: absolute; left: calc(1185 * var(--k)); top: calc(489 * var(--k)); width: calc(186 * var(--k)); height: calc(42 * var(--k)); display: block; text-decoration: none; filter: brightness(.7) saturate(.55); transition: filter .4s ease; }
 .plaque::before { /* socle en noyer, et son ombre sur le cuir */
   content: ""; position: absolute; left: -3%; right: -3%; bottom: 0; height: 24%;
   background: linear-gradient(180deg, #5A3A1E, #3A2412 45%, #1E120A);
@@ -160,7 +176,7 @@ h1, h2, h3, p { margin: 0; }
   font-family: var(--titre); font-weight: 400; font-size: calc(19 * var(--k)); letter-spacing: .32em; text-indent: .32em; text-transform: uppercase;
   color: #2A1C0B; text-shadow: 0 1px 0 rgba(255, 236, 190, .4); /* lettres gravées */
 }
-.plaque:hover, .plaque:focus-visible { filter: brightness(1.05); }
+.plaque:hover, .plaque:focus-visible { filter: brightness(.95) saturate(.7); }
 .plaque:focus-visible { outline-offset: 6px; }
 
 /* ---------- Le parchemin : la page contact ---------- */
@@ -182,28 +198,28 @@ h1, h2, h3, p { margin: 0; }
 /* ---------- Le tableau des salons (image Canva détourée, 640 × 589) ---------- */
 .tableau {
   position: absolute; left: calc(262 * var(--k)); top: calc(232 * var(--k)); width: calc(340 * var(--k)); height: calc(313 * var(--k)); display: block; text-decoration: none;
-  filter: brightness(.7) saturate(.9) drop-shadow(calc(9 * var(--k)) calc(5 * var(--k)) calc(9 * var(--k)) rgba(0, 0, 0, .6)); transition: filter .4s ease;
+  filter: brightness(.66) saturate(.72) drop-shadow(calc(9 * var(--k)) calc(5 * var(--k)) calc(9 * var(--k)) rgba(0, 0, 0, .6)); transition: filter .4s ease;
 }
 .tableau::before { /* ombre des pieds sur le cuir */
   content: ""; position: absolute; left: 2%; right: 2%; bottom: -2%; height: 6%; border-radius: 50%;
   background: radial-gradient(ellipse, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0) 70%);
 }
-.tableau:hover, .tableau:focus-visible { filter: brightness(.92) saturate(.95) drop-shadow(calc(9 * var(--k)) calc(5 * var(--k)) calc(9 * var(--k)) rgba(0, 0, 0, .6)); }
+.tableau:hover, .tableau:focus-visible { filter: brightness(.86) saturate(.8) drop-shadow(calc(9 * var(--k)) calc(5 * var(--k)) calc(9 * var(--k)) rgba(0, 0, 0, .6)); }
 .tableau__fond { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .tableau__liege { position: absolute; left: 8.75%; top: 8.2%; width: 82.65%; height: 61.4%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(14 * var(--k)); }
 .tableau__titre, .tableau__fiche, .liege__titre, .liege__sous-titre, .liege__notes > li, .liege__passes, .liege__note { position: relative; color: #2A1E10; box-shadow: 1px 3px 5px rgba(0, 0, 0, .45); }
-.tableau__titre { background: #F1E8D2; padding: calc(3 * var(--k)) calc(16 * var(--k)); transform: rotate(-2deg); font-family: var(--titre); font-size: calc(21 * var(--k)); line-height: 1.2; }
+.tableau__titre { background: #E4D8BC; padding: calc(3 * var(--k)) calc(16 * var(--k)); transform: rotate(-2deg); font-family: var(--titre); font-size: calc(21 * var(--k)); line-height: 1.2; }
 .tableau__notes { display: flex; gap: calc(12 * var(--k)); }
-.tableau__fiche { display: flex; flex-direction: column; width: calc(96 * var(--k)); padding: calc(6 * var(--k)) calc(7 * var(--k)); background: #ECE2CB; font-family: var(--etiquette); font-size: calc(11 * var(--k)); line-height: 1.15; letter-spacing: .04em; transform: rotate(2deg); }
-.tableau__fiche + .tableau__fiche { transform: rotate(-1.5deg); background: #F3EBD9; }
+.tableau__fiche { display: flex; flex-direction: column; width: calc(96 * var(--k)); padding: calc(6 * var(--k)) calc(7 * var(--k)); background: #DED1B4; font-family: var(--etiquette); font-size: calc(11 * var(--k)); line-height: 1.15; letter-spacing: .04em; transform: rotate(2deg); }
+.tableau__fiche + .tableau__fiche { transform: rotate(-1.5deg); background: #E6DBC2; }
 .tableau__fiche b { font-family: var(--titre); font-weight: 400; font-size: calc(15 * var(--k)); }
 /* Punaise : une tête ronde avec son reflet */
 .tableau__titre::before, .tableau__fiche::before, .liege__titre::before, .liege__notes > li::before, .liege__passes::before, .liege__note::before {
   content: ""; position: absolute; left: 50%; top: 0; width: var(--punaise, 8px); height: var(--punaise, 8px); border-radius: 50%; transform: translate(-50%, -30%);
-  background: radial-gradient(circle at 35% 30%, #FF8A7A, #B3261E 55%, #5E0F0A); box-shadow: 1px 2px 2px rgba(0, 0, 0, .5);
+  background: radial-gradient(circle at 35% 30%, #D9C08A, #8C6B32 55%, #3B2A12); box-shadow: 1px 2px 2px rgba(0, 0, 0, .5);
 }
 .tableau__titre, .tableau__fiche { --punaise: calc(9 * var(--k)); }
-.tableau__fiche + .tableau__fiche::before { background: radial-gradient(circle at 35% 30%, #FFF2B0, #C9A033 55%, #6B4E10); }
+.tableau__fiche + .tableau__fiche::before { background: radial-gradient(circle at 35% 30%, #A9A49A, #4E4A44 55%, #1E1C19); }
 
 /* ---------- La pile de journaux (image Canva détourée) ---------- */
 .journaux { position: absolute; left: calc(200 * var(--k)); top: calc(555 * var(--k)); width: calc(326 * var(--k)); height: calc(232 * var(--k)); display: block; filter: brightness(.62) saturate(.8) drop-shadow(calc(10 * var(--k)) calc(8 * var(--k)) calc(10 * var(--k)) rgba(0, 0, 0, .65)); transition: filter .4s ease; }
@@ -282,7 +298,7 @@ h1, h2, h3, p { margin: 0; }
 @keyframes appel { 50% { filter: brightness(1.15); box-shadow: 0 0 calc(30 * var(--k)) rgba(255, 190, 100, .55); } }
 .rayon__plaque {
   position: absolute; left: 50%; top: 100%; transform: translate(-50%, calc(1 * var(--k))); white-space: nowrap;
-  padding: calc(2 * var(--k)) calc(12 * var(--k)); background: linear-gradient(180deg, #D4B677, #8E6D38); color: #2A1E0E;
+  padding: calc(2 * var(--k)) calc(12 * var(--k)); background: linear-gradient(180deg, #B9A273, #7A6238); color: #241A0D; filter: saturate(.75) brightness(.9);
   box-shadow: 0 calc(2 * var(--k)) calc(5 * var(--k)) rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 240, 200, .5);
   font-family: var(--etiquette); font-weight: 500; font-size: max(11px, calc(14 * var(--k))); line-height: 1.25; letter-spacing: .18em; text-transform: uppercase;
 }
@@ -570,6 +586,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .decor::after { animation: none; }
   .piece, .rideau, .tome, .book, .book img { transition: none; }
   .camera.tourne .piece { animation: none; }
   .lueur { animation: none; }
